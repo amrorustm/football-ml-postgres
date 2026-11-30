@@ -1,14 +1,7 @@
-# ⚽ Futbol Maç Sonucu Tahmin Sistemi (PostgreSQL & Random Forest)
+# ⚽ Futbol Maç Sonucu Tahmin Sistemi
+**PostgreSQL ve Random Forest Algoritması ile İki Yönlü Veritabanı Entegrasyonu, REST API ve Docker Mimarisi**
 
-İngiltere Premier Ligi geçmiş karşılaşma verileri (`matches.csv`) kullanılarak maç sonuçlarını (**Ev Sahibi Galibiyeti**, **Beraberlik**, **Deplasman Galibiyeti**) sınıflandıran, PostgreSQL ile iki yönlü tam entegre çalışan uçtan uca makine öğrenmesi projesidir.
-
-**Hazırlayan:** Amro Rustm (240404968)
-
----
-
-## 🏗️ Sistem Mimarisi
-
-![Sistem Mimarisi](4_sistem_mimarisi.png)
+İngiltere Premier Ligi geçmiş karşılaşma verilerini (`matches.csv`) kullanarak maç sonuçlarını (**H**: Ev Sahibi Galibiyeti, **D**: Beraberlik, **A**: Deplasman Galibiyeti) sınıflandıran uçtan uca bir makine öğrenmesi, ilişkisel veritabanı, REST API ve Docker Compose projesidir.
 
 ---
 
@@ -17,7 +10,7 @@
 7.250 karşılaşma kaydı (%80 eğitim, %20 test) üzerinde eğitilen `RandomForestClassifier` modelinin test sonuçları:
 
 | Metrik | Skor |
-| :--- | :---: |
+| :--- | :--- |
 | **Accuracy (Doğruluk)** | **0.5979 (%59,79)** |
 | **Precision (Kesinlik)** | **0.5595** |
 | **Recall (Duyarlılık)** | **0.5979** |
@@ -25,10 +18,9 @@
 
 ---
 
-## 🚀 Kurulum ve Çalıştırma
+## 🐳 Docker Compose ile Tek Komutta Kurulum ve Çalıştırma (Önerilen)
 
-1. **Veritabanı Şemasını Oluşturun:**
-   PostgreSQL üzerinde `football_db` veritabanını açın ve `schema.sql` dosyasını çalıştırın.
-2. **Gerekli Kütüphaneleri Kurun:**
-   ```bash
-   pip install pandas sqlalchemy psycopg2-binary scikit-learn streamlit
+Tüm servisleri (**PostgreSQL 16**, **Flask REST API + Swagger UI** ve **Streamlit**) tek komutla ayağa kaldırmak için proje klasöründe şu komutu çalıştırın:
+
+```bash
+docker compose up --build
