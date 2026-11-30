@@ -1,0 +1,7 @@
+flask
+flasgger
+sqlalchemy
+psycopg2-binary
+pandas
+scikit-learn
+streamlit

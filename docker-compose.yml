@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16
+    container_name: football_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASS:-1234}
+      POSTGRES_DB: football_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    build: .
+    container_name: football_flask_api
+    command: sh -c "sleep 5 && python 1_load_data.py && python 2_train_and_predict.py && python app.py"
+    ports:
+      - "5001:5000"
+    environment:
+      DB_USER: postgres
+      DB_PASS: ${DB_PASS:-1234}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: football_db
+    depends_on:
+      - db
+
+  frontend:
+    build: .
+    container_name: football_streamlit_ui
+    command: sh -c "sleep 10 && streamlit run 3_dashboard.py --server.port=8501 --server.address=0.0.0.0"
+    ports:
+      - "8502:8501"
+    environment:
+      DB_USER: postgres
+      DB_PASS: ${DB_PASS:-1234}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: football_db
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

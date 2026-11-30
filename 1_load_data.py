@@ -1,24 +1,24 @@
 import pandas as pd
 from sqlalchemy import create_engine, text
 
-DB_URI = "postgresql+psycopg2://postgres:1234@localhost:5432/football_db"
+DB_URI = "postgresql+psycopg2://postgres:1234@db:5432/football_db"
 engine = create_engine(DB_URI)
 
-# 1. Önceki yarım kalan kayıtları temizle
+# 1. أ–nceki yarؤ±m kalan kayؤ±tlarؤ± temizle
 with engine.begin() as conn:
     conn.execute(text("TRUNCATE TABLE match_predictions, matches, teams RESTART IDENTITY CASCADE;"))
 
-# 2. CSV Dosyasını Oku ve Eksik Satırları Temizle
+# 2. CSV Dosyasؤ±nؤ± Oku ve Eksik Satؤ±rlarؤ± Temizle
 df = pd.read_csv("matches.csv")
 df = df.dropna(subset=["HomeTeam", "AwayTeam", "FTR", "HS", "AS", "HST", "AST"]).reset_index(drop=True)
 
-# 3. Benzersiz Takımları 'teams' Tablosuna Aktar
+# 3. Benzersiz Takؤ±mlarؤ± 'teams' Tablosuna Aktar
 all_teams = sorted(list(set(df["HomeTeam"]).union(set(df["AwayTeam"]))))
 teams_df = pd.DataFrame({"team_name": all_teams})
 teams_df.to_sql("teams", engine, if_exists="append", index=False)
-print(f"Başarılı: {len(teams_df)} takım 'teams' tablosuna eklendi.")
+print(f"Baإںarؤ±lؤ±: {len(teams_df)} takؤ±m 'teams' tablosuna eklendi.")
 
-# 4. Takım ID'lerini Eşleştir ve Benzersiz Satır ID'si ile Maçları Aktar
+# 4. Takؤ±m ID'lerini Eإںleإںtir ve Benzersiz Satؤ±r ID'si ile Maأ§larؤ± Aktar
 teams_db = pd.read_sql("SELECT team_id, team_name FROM teams;", engine)
 team_map = dict(zip(teams_db["team_name"], teams_db["team_id"]))
 
@@ -43,4 +43,4 @@ matches_df = pd.DataFrame({
 })
 
 matches_df.to_sql("matches", engine, if_exists="append", index=False)
-print(f"Başarılı: {len(matches_df)} maç 'matches' tablosuna eklendi.")
+print(f"Baإںarؤ±lؤ±: {len(matches_df)} maأ§ 'matches' tablosuna eklendi.")
